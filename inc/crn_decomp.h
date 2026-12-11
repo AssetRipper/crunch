@@ -3255,10 +3255,12 @@ class crn_unpacker {
     m_codec.start_decoding(m_pData + m_pHeader->m_alpha_selectors.m_ofs, m_pHeader->m_alpha_selectors.m_size);
     static_huffman_data_model dm;
     m_codec.decode_receive_static_data_model(dm);
-    m_alpha_selectors.resize(m_pHeader->m_alpha_selectors.m_num * 6);
+    // https://github.com/AssetRipper/AssetRipper.Conversions.UnityCrunch/issues/1
+    if (!m_alpha_selectors.resize(m_pHeader->m_alpha_selectors.m_num * 6 + 1))
+      return false;
     uint8 s_linear[8] = {};
     uint8* data = (uint8*)m_alpha_selectors.begin();
-    for (uint i = 0; i < m_alpha_selectors.size(); i += 6, data += 12) {
+    for (uint i = 0; i < m_alpha_selectors.size() - 1; i += 6, data += 12) {
       for (uint s_group = 0, p = 0; p < 16; p++) {
         s_group = p & 1 ? s_group >> 3 : s_linear[p >> 1] ^= m_codec.decode(dm);
         uint8 s = s_group & 7;
@@ -3286,10 +3288,12 @@ class crn_unpacker {
     m_codec.start_decoding(m_pData + m_pHeader->m_alpha_selectors.m_ofs, m_pHeader->m_alpha_selectors.m_size);
     static_huffman_data_model dm;
     m_codec.decode_receive_static_data_model(dm);
-    m_alpha_selectors.resize(m_pHeader->m_alpha_selectors.m_num * 3);
+    // https://github.com/AssetRipper/AssetRipper.Conversions.UnityCrunch/issues/1
+    if (!m_alpha_selectors.resize(m_pHeader->m_alpha_selectors.m_num * 3 + 1))
+      return false;
     uint8 s_linear[8] = {};
     uint8* data = (uint8*)m_alpha_selectors.begin();
-    for (uint i = 0; i < (m_alpha_selectors.size() << 1); i += 6) {
+    for (uint i = 0; i < ((m_alpha_selectors.size() - 1) << 1); i += 6) {
       for (uint s_group = 0, p = 0; p < 16; p++) {
         s_group = p & 1 ? s_group >> 3 : s_linear[p >> 1] ^= m_codec.decode(dm);
         uint8 s = s_group & 7;
